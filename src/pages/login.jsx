@@ -1,7 +1,7 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import BackendUrl from './BackendUrl'
-
+import { Link, useNavigate } from "react-router-dom";
+import { FaEye, FaEyeSlash } from "react-icons/fa";
+import BackendUrl from "./BackendUrl";
 
 const Login = () => {
   const [email, setEmail] = useState("");
@@ -11,7 +11,13 @@ const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
 
-  const handleLogin = async () => {
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    if (!email.trim() || !password) {
+      setError("Please enter both your email and password.");
+      return;
+    }
+
     setLoading(true);
     setError(null);
 
@@ -19,54 +25,123 @@ const Login = () => {
       const response = await fetch(`${BackendUrl}/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email: email.trim(), password }),
       });
 
       const data = await response.json();
 
       if (response.ok) {
-        console.log("Login successful:", data);
-
         localStorage.setItem("userId", data.user.id);
-        localStorage.setItem("mobno", data.user.mobno);
-        localStorage.setItem("role", data.user.role);
-        navigate("/"); // Redirect after login
+        localStorage.setItem("mobno", data.user.mobno || "");
+        localStorage.setItem("role", data.user.role || "user");
+        localStorage.setItem("userName", data.user.name || "");
+        localStorage.setItem("userEmail", data.user.email || "");
+        navigate("/");
       } else {
-        setError(`❌ ${data.error}`);
+        setError(data.error || "Invalid email or password.");
       }
     } catch (err) {
-      setError("❌ Something went wrong!");
+      setError("Unable to reach the server. Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex justify-center items-center bg-gray-100">
-      <div className="bg-white p-8 shadow-md rounded-lg w-full max-w-md">
-        <h2 className="text-2xl font-bold mb-4">Login</h2>
-        <input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full mb-3 px-4 py-2 border rounded" />
-
-        {/* Password Field with Show/Hide Toggle */}
-        <div className="relative w-full mb-3">
-          <input type={showPassword ? "text" : "password"} placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full px-4 py-2 border rounded pr-10" />
-          <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-3 text-gray-500">
-            {showPassword ? "🙈 Hide" : "👁 Show"}
-          </button>
+    <div className="min-h-[80vh] bg-[#fffdf7] flex items-center justify-center px-4 py-12">
+      <div className="w-full max-w-4xl bg-white rounded-3xl shadow-xl border border-stone-200/80 overflow-hidden grid grid-cols-1 md:grid-cols-2">
+        {/* Visual Side */}
+        <div className="hidden md:block relative bg-stone-900">
+          <img
+            src="/Tiramisu Latte.jpg"
+            alt="FoodFly signature latte"
+            className="w-full h-full object-cover opacity-80"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-stone-950/90 via-stone-900/30 to-transparent flex flex-col justify-end p-8 text-white">
+            <span className="text-amber-400 text-xs font-bold uppercase tracking-wider mb-2">
+              Welcome Back
+            </span>
+            <h2 className="text-2xl font-extrabold leading-snug mb-2">
+              Your favorite flavors are just a tap away.
+            </h2>
+            <p className="text-sm text-stone-300">
+              Sign in to reorder favorites and track your deliveries.
+            </p>
+          </div>
         </div>
 
-        {loading && <p className="text-blue-500 font-semibold">Logging in...</p>}
-        {error && <p className="text-red-500 bg-red-100 border border-red-400 p-2 rounded">{error}</p>}
+        {/* Form Side */}
+        <div className="p-8 sm:p-10 flex flex-col justify-center">
+          <div className="mb-7">
+            <h1 className="text-3xl font-extrabold text-stone-900">Log in</h1>
+            <p className="text-sm text-stone-500 mt-1">
+              Enter your details to access your FoodFly account.
+            </p>
+          </div>
 
-        <button onClick={handleLogin} className="w-full bg-yellow-500 text-white py-2 rounded hover:bg-yellow-600" disabled={loading}>
-          {loading ? "Processing..." : "Login"}
-        </button>
+          <form onSubmit={handleLogin} className="space-y-4">
+            <div>
+              <label htmlFor="login-email" className="block text-sm font-semibold text-stone-700 mb-1.5">
+                Email Address
+              </label>
+              <input
+                id="login-email"
+                type="email"
+                placeholder="you@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                className="w-full px-4 py-3 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm"
+              />
+            </div>
 
-        {/* Separator & Signup Link */}
-        <hr className="my-4 border-gray-300" />
-        <p className="text-center">
-          Don't have an account? <a href="/signup" className="text-blue-600 hover:underline">Sign up here</a>
-        </p>
+            <div>
+              <label htmlFor="login-password" className="block text-sm font-semibold text-stone-700 mb-1.5">
+                Password
+              </label>
+              <div className="relative">
+                <input
+                  id="login-password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  className="w-full px-4 py-3 pr-11 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 transition"
+                >
+                  {showPassword ? <FaEyeSlash size={16} /> : <FaEye size={16} />}
+                </button>
+              </div>
+            </div>
+
+            {error && (
+              <div className="px-4 py-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium">
+                {error}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-3.5 rounded-xl bg-amber-500 hover:bg-amber-600 disabled:bg-amber-300 text-white font-bold shadow-sm transition"
+            >
+              {loading ? "Signing in..." : "Log In"}
+            </button>
+          </form>
+
+          <p className="text-center text-sm text-stone-600 mt-6">
+            Don&apos;t have an account?{" "}
+            <Link to="/signup" className="text-amber-600 hover:text-amber-700 font-bold">
+              Sign up
+            </Link>
+          </p>
+        </div>
       </div>
     </div>
   );
