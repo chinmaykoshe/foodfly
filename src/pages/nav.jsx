@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
 import { FaBars, FaTimes, FaSignOutAlt, FaShieldAlt, FaShoppingBag } from "react-icons/fa";
 import { logoutUser } from "../services/firebaseService";
+import BrandIcon from "../components/BrandIcon";
 
 const Nav = () => {
   const navigate = useNavigate();
@@ -49,11 +50,7 @@ const Nav = () => {
       <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         {/* Brand */}
         <Link to="/" className="flex items-center gap-2.5 group">
-          <img
-            src="/Logo.jpg"
-            alt="FoodFly"
-            className="w-9 h-9 rounded-xl object-cover ring-2 ring-amber-400/50 group-hover:scale-105 transition"
-          />
+          <BrandIcon className="w-9 h-9 shadow-sm group-hover:scale-105 group-hover:-rotate-3 transition-transform duration-200" />
           <span className="text-xl font-extrabold tracking-tight text-stone-900">
             Food<span className="text-amber-500">Fly</span>
           </span>

@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import BrandIcon from "../components/BrandIcon";
 import {
   FaFacebookF,
   FaTwitter,
@@ -17,12 +18,8 @@ const Footer = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
           {/* Brand */}
           <div className="space-y-4">
-            <Link to="/" className="inline-flex items-center gap-2.5">
-              <img
-                src="/Logo.jpg"
-                alt="FoodFly"
-                className="w-9 h-9 rounded-xl object-cover ring-2 ring-amber-400/50"
-              />
+            <Link to="/" className="inline-flex items-center gap-2.5 group">
+              <BrandIcon className="w-9 h-9 shadow-sm group-hover:scale-105 transition-transform duration-200" />
               <span className="text-xl font-extrabold text-white tracking-tight">
                 Food<span className="text-amber-400">Fly</span>
               </span>

@@ -1,0 +1,17 @@
+<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="foodfly-badge-grad" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fbbf24" />
+      <stop offset="50%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#ea580c" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#foodfly-badge-grad)" />
+  <rect x="1.5" y="1.5" width="61" height="61" rx="14.5" stroke="rgba(255,255,255,0.28)" stroke-width="1.5" />
+  <line x1="10" y1="29" x2="17" y2="29" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-opacity="0.9" />
+  <line x1="7" y1="35.5" x2="14" y2="35.5" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-opacity="0.6" />
+  <circle cx="36" cy="19.5" r="3.4" fill="#ffffff" />
+  <path d="M20 39C20 30.1634 27.1634 23 36 23C44.8366 23 52 30.1634 52 39H20Z" fill="#ffffff" />
+  <path d="M25.5 34.5C26.7 30.8 29.4 28.2 33 27.2" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round" />
+  <rect x="16" y="42" width="40" height="4.8" rx="2.4" fill="#ffffff" />
+</svg>
