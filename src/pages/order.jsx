@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { FaCheckCircle, FaMapMarkerAlt, FaReceipt, FaShoppingBag } from "react-icons/fa";
-import BackendUrl from "./BackendUrl";
+import { getUserOrders } from "../services/firebaseService";
 
 const Order = () => {
   const { state } = useLocation();
@@ -20,19 +20,10 @@ const Order = () => {
 
     const fetchOrders = async () => {
       try {
-        const res = await fetch(`${BackendUrl}/orders/${userId}`);
-        if (res.status === 404) {
-          setOrders([]);
-          return;
-        }
-        const data = await res.json();
-        if (res.ok && Array.isArray(data)) {
-          setOrders(data);
-        } else {
-          setError(data.error || "Unable to load your orders.");
-        }
-      } catch {
-        setError("Unable to reach the server. Please try again later.");
+        const data = await getUserOrders(userId);
+        setOrders(data);
+      } catch (err) {
+        setError(err.message || "Unable to load your orders.");
       } finally {
         setLoading(false);
       }

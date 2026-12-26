@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { FaEnvelope, FaPhoneAlt, FaReceipt, FaShieldAlt, FaShoppingBag, FaUser } from "react-icons/fa";
-import BackendUrl from "./BackendUrl";
+import { getUserOrders, getUserProfile } from "../services/firebaseService";
 
 const Profile = () => {
   const [user, setUser] = useState(null);
@@ -21,9 +21,8 @@ const Profile = () => {
 
     const fetchUser = async () => {
       try {
-        const res = await fetch(`${BackendUrl}/user/${userId}`);
-        const data = await res.json();
-        if (res.ok) {
+        const data = await getUserProfile(userId);
+        if (data) {
           setUser(data);
         } else {
           setUser({
@@ -32,15 +31,15 @@ const Profile = () => {
             mobno: localStorage.getItem("mobno") || "—",
             role: localStorage.getItem("role") || "user",
           });
-          setError(data.error || null);
         }
-      } catch {
+      } catch (err) {
         setUser({
           name: localStorage.getItem("userName") || "FoodFly Member",
           email: localStorage.getItem("userEmail") || "—",
           mobno: localStorage.getItem("mobno") || "—",
           role: localStorage.getItem("role") || "user",
         });
+        setError(err.message || null);
       } finally {
         setLoadingUser(false);
       }
@@ -48,15 +47,8 @@ const Profile = () => {
 
     const fetchOrders = async () => {
       try {
-        const res = await fetch(`${BackendUrl}/orders/${userId}`);
-        if (res.status === 404) {
-          setOrders([]);
-          return;
-        }
-        const data = await res.json();
-        if (res.ok && Array.isArray(data)) {
-          setOrders(data);
-        }
+        const data = await getUserOrders(userId);
+        setOrders(data);
       } catch {
         setOrders([]);
       } finally {

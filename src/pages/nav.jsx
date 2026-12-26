@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
 import { FaBars, FaTimes, FaSignOutAlt, FaShieldAlt, FaShoppingBag } from "react-icons/fa";
+import { logoutUser } from "../services/firebaseService";
 
 const Nav = () => {
   const navigate = useNavigate();
@@ -15,7 +16,8 @@ const Nav = () => {
     setMenuOpen(false);
   }, [location.pathname]);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    await logoutUser();
     ["userId", "mobno", "role", "userName", "userEmail", "token"].forEach((key) =>
       localStorage.removeItem(key)
     );

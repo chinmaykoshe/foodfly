@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { FaRupeeSign, FaSearch, FaShoppingBag, FaUsers } from "react-icons/fa";
-import BackendUrl from "./BackendUrl";
+import { getAllOrders, getAllUsers } from "../services/firebaseService";
 
 export default function AdminPanel() {
   const [activeTab, setActiveTab] = useState("orders");
@@ -10,28 +10,12 @@ export default function AdminPanel() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const userId = localStorage.getItem("userId");
-  const token = localStorage.getItem("token");
-
   useEffect(() => {
     const fetchAdminData = async () => {
       try {
-        const headers = {
-          "x-user-id": userId || "",
-          ...(token ? { "x-auth-token": token } : {}),
-        };
-
-        const [usersRes, ordersRes] = await Promise.all([
-          fetch(`${BackendUrl}/users`, { headers }),
-          fetch(`${BackendUrl}/orders`, { headers }),
-        ]);
-
-        if (!usersRes.ok) throw new Error("Failed to fetch users");
-        if (!ordersRes.ok) throw new Error("Failed to fetch orders");
-
         const [usersData, ordersData] = await Promise.all([
-          usersRes.json(),
-          ordersRes.json(),
+          getAllUsers(),
+          getAllOrders(),
         ]);
 
         setUsers(Array.isArray(usersData) ? usersData : []);
@@ -44,7 +28,7 @@ export default function AdminPanel() {
     };
 
     fetchAdminData();
-  }, [userId, token]);
+  }, []);
 
   const totalRevenue = useMemo(
     () => orders.reduce((sum, o) => sum + Number(o.total || 0), 0),

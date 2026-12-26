@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
-import BackendUrl from "./BackendUrl";
+import { loginUser } from "../services/firebaseService";
 
 const Login = () => {
   const [email, setEmail] = useState("");
@@ -22,26 +22,15 @@ const Login = () => {
     setError(null);
 
     try {
-      const response = await fetch(`${BackendUrl}/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim(), password }),
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        localStorage.setItem("userId", data.user.id);
-        localStorage.setItem("mobno", data.user.mobno || "");
-        localStorage.setItem("role", data.user.role || "user");
-        localStorage.setItem("userName", data.user.name || "");
-        localStorage.setItem("userEmail", data.user.email || "");
-        navigate("/");
-      } else {
-        setError(data.error || "Invalid email or password.");
-      }
+      const user = await loginUser({ email, password });
+      localStorage.setItem("userId", user.id);
+      localStorage.setItem("mobno", user.mobno || "");
+      localStorage.setItem("role", user.role || "user");
+      localStorage.setItem("userName", user.name || "");
+      localStorage.setItem("userEmail", user.email || "");
+      navigate("/");
     } catch (err) {
-      setError("Unable to reach the server. Please try again.");
+      setError(err.message || "Invalid email or password.");
     } finally {
       setLoading(false);
     }

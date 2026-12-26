@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
-import BackendUrl from "./BackendUrl";
+import { signUpUser } from "../services/firebaseService";
 
 const Signup = () => {
   const [name, setName] = useState("");
@@ -36,27 +36,11 @@ const Signup = () => {
     setSuccessMessage("");
 
     try {
-      const response = await fetch(`${BackendUrl}/users`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: name.trim(),
-          email: email.trim(),
-          mobNo: mobNo.trim(),
-          password,
-        }),
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        setSuccessMessage("Account created successfully! Redirecting to login...");
-        setTimeout(() => navigate("/login"), 1500);
-      } else {
-        setError(data.error || "Unable to create account.");
-      }
+      await signUpUser({ name, email, mobNo, password });
+      setSuccessMessage("Account created successfully! Redirecting to login...");
+      setTimeout(() => navigate("/login"), 1500);
     } catch (err) {
-      setError("Unable to reach the server. Please try again.");
+      setError(err.message || "Unable to create account.");
     } finally {
       setLoading(false);
     }

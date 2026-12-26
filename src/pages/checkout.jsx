@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { FaArrowLeft, FaLock, FaMinus, FaPlus, FaShoppingBag, FaTrash } from "react-icons/fa";
-import BackendUrl from "./BackendUrl";
+import { createOrder } from "../services/firebaseService";
 
 export default function Checkout() {
   const { state } = useLocation();
@@ -49,26 +49,15 @@ export default function Checkout() {
     setError(null);
 
     try {
-      const response = await fetch(`${BackendUrl}/orders`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          orderItems: selectedItems,
-          total,
-          address: address.trim(),
-          userId,
-        }),
+      await createOrder({
+        orderItems: selectedItems,
+        total,
+        address: address.trim(),
+        userId,
       });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        navigate("/order", { state: { orderSuccess: true } });
-      } else {
-        setError(data.error || "Could not place your order. Please try again.");
-      }
+      navigate("/order", { state: { orderSuccess: true } });
     } catch (err) {
-      setError("Unable to reach the server. Please check your connection and try again.");
+      setError(err.message || "Could not place your order. Please try again.");
     } finally {
       setLoading(false);
     }
